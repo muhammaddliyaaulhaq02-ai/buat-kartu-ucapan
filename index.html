@@ -54,7 +54,7 @@
     margin-bottom: 0.9rem;
     font-weight: 500;
   }
-  input[type="text"], textarea, select {
+  input[type="text"], input[type="tel"], textarea, select {
     width: 100%;
     padding: 11px 15px;
     margin-top: 0.35rem;
@@ -93,7 +93,7 @@
     font-family: inherit;
     font-size: 0.82rem;
   }
-  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+ .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
   .grid-2 label { margin-bottom: 0; }
   .photo-count {
     display: inline-block;
@@ -172,7 +172,6 @@
   <h1>Buat Kartu Ucapan</h1>
   <p class="subtitle">Isi data di bawah → klik Generate → dapat file siap kirim 💝</p>
 
-  <!-- PERUBAHAN: onsubmit="return false;" mencegah reload -->
   <form id="cardForm" onsubmit="return false;">
     <fieldset>
       <legend>💌 Data Ucapan</legend>
@@ -188,7 +187,17 @@
         <textarea id="f_message" placeholder="Di tahun yang baru ini, semoga..." required maxlength="300"></textarea>
       </label>
     </fieldset>
-        <fieldset>
+
+    <!-- KONTAK UNTUK BALASAN (HANYA WA) -->
+    <fieldset>
+      <legend>📱 Kontak Kamu (Untuk Dibalas)</legend>
+      <label>Nomor WhatsApp
+        <input type="tel" id="f_wa" placeholder="cth: 628123456789" maxlength="15">
+        <small class="help">Awali dengan 62 (tanpa + atau 0). Jika diisi, penerima bisa langsung membalas lewat WA atau Share ke Status.</small>
+      </label>
+    </fieldset>
+
+    <fieldset>
       <legend>🌟 Doa & Harapan</legend>
       <label>Harapan 1 <input type="text" id="f_wish1" placeholder="cth: Semoga sehat selalu" maxlength="80" required></label>
       <label>Harapan 2 <input type="text" id="f_wish2" placeholder="cth: Rezeki dilancarkan" maxlength="80" required></label>
@@ -207,27 +216,15 @@
       <p class="preview-note">Foto akan dikompres otomatis agar file tidak terlalu besar</p>
     </fieldset>
 
+    <!-- BAGIAN LAGU (HANYA UPLOAD MP3) -->
     <fieldset>
       <legend>🎵 Lagu Latar</legend>
-      <label>Pilih Melodi Sintesis
-        <select id="f_song">
-          <option value="love">I Lay My Love on You (lembut)</option>
-          <option value="thousand">A Thousand Years ✨</option>
-          <option value="sempurna">Sempurna - Andra & The Backbone</option>
-          <option value="monokrom">Monokrom - Tulus</option>
-          <option value="somebody">Somebody's Pleasure - Aziz Hedra</option>
-          <option value="auld">Auld Lang Syne (klasik tahun baru)</option>
-          <option value="ode">Ode to Joy (megah)</option>
-          <option value="jingle">Jingle Bells (ceria)</option>
-        </select>
-      </label>
-      <label style="margin-top:1rem;">Atau Upload MP3 Sendiri (lebih akurat)
+      <label>Upload Lagu MP3
         <input type="file" id="f_mp3" accept="audio/*">
-        <small class="help">Kalau diisi, MP3 ini yang akan diputar. Maks ~5 MB disarankan.</small>
+        <small class="help">Pilih file MP3 dari galeri HP-mu. Disarankan ukuran maksimal ~5 MB agar file tidak terlalu berat.</small>
       </label>
     </fieldset>
 
-    <!-- PERUBAHAN: type="button" agar tidak memicu submit form -->
     <button type="button" class="btn-generate" id="generateBtn">
       ✨ Buat & Download Kartu
     </button>
@@ -237,11 +234,9 @@
   <div class="info-box">
     <strong>💡 Cara kirim setelah dapat file:</strong><br>
     <strong>1. Netlify Drop (paling mudah):</strong> Buka <b>app.netlify.com/drop</b> di HP/laptop → drag file .html → dapat link dalam 5 detik.<br>
-    <strong>2. Vercel Drop:</strong> Buka <b>vercel.com/drop</b> → upload → klaim dengan akun gratis.<br>
-    <strong>3. Kirim langsung file:</strong> Kirim via WhatsApp/Telegram/Email → penerima download & buka di browser.
+    <strong>2. Kirim langsung file:</strong> Kirim via WhatsApp/Telegram/Email → penerima download & buka di browser.
   </div>
 </div>
-
 <script>
 /* ============================================================
    HELPER: Kompres foto jadi base64
@@ -272,19 +267,6 @@ memoriesInput.addEventListener('change', () => {
   const n = memoriesInput.files.length;
   photoCount.textContent = n + ' dipilih';
 });
-  /* ============================================================
-   8 LAGU — melodi sintesis
-   ============================================================ */
-const songs = {
-  love: { bpm: 78, notes: {'E4':329.63,'G4':392.00,'A4':440.00,'B4':493.88,'C5':523.25,'D5':587.33,'E5':659.25,'F5':698.46,'G5':783.99}, melody: [['E4',0.5],['G4',0.5],['A4',0.5],['B4',0.75],['C5',0.25],['B4',0.5],['A4',1],['E4',0.5],['G4',0.5],['A4',0.5],['B4',0.75],['A4',0.25],['G4',0.5],['A4',1.5],['G4',0.5],['A4',0.5],['B4',0.5],['C5',0.75],['B4',0.25],['A4',0.5],['G4',0.5],['A4',0.5],['B4',0.5],['C5',0.5],['D5',1],['C5',0.5],['B4',0.5],['A4',1.5],['G4',0.5],['A4',0.5],['B4',0.5],['C5',0.75],['D5',0.25],['C5',0.5],['B4',1],['A4',0.5],['B4',0.5],['C5',0.5],['D5',0.5],['E5',0.5],['D5',0.5],['C5',1.5],['B4',0.5],['A4',0.5],['G4',0.5],['A4',0.5],['G4',2]] },
-  auld: { bpm: 100, notes: {'G4':392,'A4':440,'B4':493.88,'C5':523.25,'D5':587.33,'E4':329.63,'F#4':369.99,'D4':293.66}, melody: [['G4',1],['G4',1],['A4',1],['B4',1.5],['G4',0.5],['B4',1],['A4',1],['F#4',1.5],['G4',0.5],['G4',1],['A4',1],['B4',1],['G4',1],['E4',1],['D4',2],['G4',1],['G4',1],['A4',1],['B4',1.5],['G4',0.5],['B4',1],['A4',1],['F#4',1.5],['G4',0.5],['G4',1],['B4',1],['D5',1],['C5',1],['B4',1],['A4',1],['G4',3]] },
-  ode: { bpm: 85, notes: {'C4':261.63,'D4':293.66,'E4':329.63,'F4':349.23,'G4':392.00,'A4':440.00,'B4':493.88,'C5':523.25,'D5':587.33}, melody: [['E4',1],['E4',1],['F4',1],['G4',1],['G4',1],['F4',1],['E4',1],['D4',1],['C4',1],['C4',1],['D4',1],['E4',1],['E4',1.5],['D4',0.5],['D4',2],['E4',1],['E4',1],['F4',1],['G4',1],['G4',1],['F4',1],['E4',1],['D4',1],['C4',1],['C4',1],['D4',1],['E4',1],['D4',1.5],['C4',0.5],['C4',2]] },
-  jingle: { bpm: 130, notes: {'C4':261.63,'D4':293.66,'E4':329.63,'F4':349.23,'G4':392.00,'A4':440.00,'B4':493.88,'C5':523.25}, melody: [['E4',0.5],['E4',0.5],['E4',1],['E4',0.5],['E4',0.5],['E4',1],['E4',0.5],['G4',0.5],['C4',0.5],['D4',0.5],['E4',2],['F4',0.5],['F4',0.5],['F4',1],['F4',0.5],['E4',0.5],['E4',1],['E4',0.5],['D4',0.5],['D4',0.5],['E4',0.5],['D4',1],['G4',1],['E4',0.5],['E4',0.5],['E4',1],['E4',0.5],['E4',0.5],['E4',1],['E4',0.5],['G4',0.5],['C4',0.5],['D4',0.5],['E4',2],['F4',0.5],['F4',0.5],['F4',1],['F4',0.5],['E4',0.5],['E4',1],['G4',0.5],['G4',0.5],['F4',1],['D4',0.5],['C4',0.5],['C4',2]] },
-  monokrom: { bpm: 72, notes: {'A3':220.00,'C4':261.63,'D4':293.66,'E4':329.63,'F4':349.23,'G4':392.00,'A4':440.00,'Bb4':466.16,'C5':523.25,'D5':587.33,'E5':659.25,'F5':698.46}, melody: [['C4',1],['F4',1],['G4',1],['A4',1.5],['G4',0.5],['F4',1],['E4',2],['C4',1],['F4',1],['G4',1],['A4',1],['C5',1.5],['A4',0.5],['G4',2],['A4',1],['Bb4',1],['A4',0.5],['G4',0.5],['F4',1],['G4',1],['F4',2],['C5',1],['D5',1],['C5',0.5],['A4',0.5],['G4',1],['F4',1],['E4',2]] },
-  somebody: { bpm: 75, notes: {'D4':293.66,'E4':329.63,'F4':349.23,'G4':392.00,'A4':440.00,'Bb4':466.16,'C5':523.25,'D5':587.33,'F5':698.46,'G5':783.99}, melody: [['D4',1],['F4',0.5],['G4',0.5],['A4',1.5],['G4',0.5],['F4',1],['D4',2],['F4',0.5],['G4',0.5],['A4',1],['Bb4',1],['A4',0.5],['G4',0.5],['F4',2],['A4',0.5],['Bb4',0.5],['C5',1],['D5',1],['C5',1],['Bb4',0.5],['A4',0.5],['G4',2],['F4',1],['G4',1],['A4',1],['C5',2],['A4',1],['G4',2]] },
-  sempurna: { bpm: 70, notes: {'E4':329.63,'F#4':369.99,'G#4':415.30,'A4':440.00,'B4':493.88,'C#5':554.37,'D#5':622.25,'E5':659.25,'F#5':739.99}, melody: [['E4',1],['G#4',1],['B4',1.5],['A4',0.5],['G#4',1],['F#4',2],['E4',1],['G#4',1],['B4',1],['C#5',1.5],['B4',0.5],['A4',2],['B4',1],['C#5',1],['B4',0.5],['A4',0.5],['G#4',1],['A4',1],['G#4',2],['E5',1],['D#5',0.5],['C#5',0.5],['B4',1],['C#5',1.5],['B4',0.5],['A4',2]] },
-  thousand: { bpm: 68, notes: {'F4':349.23,'G4':392.00,'A4':440.00,'Bb4':466.16,'C5':523.25,'D5':587.33,'E5':659.25,'F5':698.46,'G5':783.99}, melody: [['F4',1],['G4',1],['A4',1.5],['G4',0.5],['F4',1],['E5',2],['D5',0.5],['C5',0.5],['Bb4',1],['C5',1],['D5',1],['C5',1.5],['Bb4',0.5],['A4',2],['Bb4',0.5],['C5',0.5],['D5',1],['F5',1.5],['E5',0.5],['D5',1],['C5',2],['D5',0.5],['C5',0.5],['Bb4',1],['A4',1],['Bb4',1],['C5',1],['Bb4',2]] }
-};
 
 function escapeHTML(str) {
   if (!str) return '';
@@ -303,11 +285,32 @@ function buildFinalHTML(data) {
   const trackLeft = (memoryCards.slice(0, half).join('') || memoryCards.join(''));
   const trackRight = (memoryCards.slice(half).join('') || memoryCards.slice(0, half).join(''));
   const polaroid = data.polaroid ? `<img src="${data.polaroid}" style="width:100%;height:100%;object-fit:cover;">` : `<div class="flower-cluster"><span>🌹</span><span>🌸</span><span>🌺</span></div>`;
-  const song = songs[data.song] || songs.love;
+  
   const hasMp3 = !!data.mp3Base64;
   const mp3AudioTag = hasMp3 ? `<audio id="bgAudio" src="${data.mp3Base64}" loop preload="auto"></audio>` : '';
+  const musicBtnHTML = hasMp3 ? `<button class="music-btn" id="musicBtn" title="Toggle Musik">🔇</button>` : '';
 
-  return `<!DOCTYPE html>
+  // LOGIKA TOMBOL BALASAN (WA & SHARE & COPY)
+  let replyHTML = '';
+  if (data.senderWa) {
+    let waNumber = data.senderWa.replace(/\D/g,'');
+    if (waNumber.startsWith('0')) waNumber = '62' + waNumber.slice(1);
+    
+    const waText = encodeURIComponent(`Hai ${data.sender}, aku sudah buka kartu ucapannya! Terima kasih banyak ya. 💐`);
+    const shareText = encodeURIComponent(`Aku baru saja menerima ucapan selamat tahun baru yang sangat manis! ✨ Semoga tahun ini penuh berkah untuk kita semua.`);
+    
+    replyHTML = `
+      <div class="reply-box">
+        <p class="reply-title">Sudah buka kartunya? Beri tahu aku ya 🥰</p>
+        <div class="reply-btns">
+          <a href="https://wa.me/${waNumber}?text=${waText}" target="_blank" class="btn-reply btn-wa">💬 Balas via WA</a>
+          <a href="https://wa.me/?text=${shareText}" target="_blank" class="btn-reply btn-share">📲 Share ke Status WA</a>
+          <button class="btn-reply btn-copy" onclick="navigator.clipboard.writeText('Terima kasih atas ucapan tahun barunya! ✨ Semoga tahun ini penuh kebahagiaan untuk kita semua.'); alert('Teks berhasil disalin! Kamu bisa paste ke IG Story / FB / TikTok.');">📋 Salin Teks</button>
+        </div>
+      </div>
+    `;
+  }
+ return `<!DOCTYPE html>
 <html lang="id">
 <head>
 <meta charset="UTF-8">
@@ -326,7 +329,7 @@ body::after{width:380px;height:380px;background:var(--maroon-light);bottom:-120p
 .screen{position:fixed;inset:0;display:flex;overflow-y:auto;overflow-x:hidden;padding:2rem 1.2rem;opacity:0;visibility:hidden;transition:opacity .8s ease,visibility .8s;z-index:10;cursor:pointer;}
 .screen.active{opacity:1;visibility:visible;}
 .screen-content{margin:auto;text-align:center;max-width:720px;width:100%;position:relative;z-index:2;pointer-events:none;}
-.screen-content button,.screen-content .memories-viewport{pointer-events:auto;}
+.screen-content button,.screen-content .memories-viewport, .screen-content a{pointer-events:auto;}
 .envelope{font-size:clamp(6rem,18vw,9rem);display:inline-block;margin-bottom:1.5rem;filter:drop-shadow(0 12px 30px rgba(128,0,32,.35));animation:envelopeBob 2.6s ease-in-out infinite;}
 @keyframes envelopeBob{0%,100%{transform:translateY(0) rotate(-4deg)}50%{transform:translateY(-16px) rotate(4deg)}}
 .landing-label{font-family:'Great Vibes',cursive;font-size:clamp(2rem,5.5vw,3.2rem);color:var(--maroon);line-height:1.2;margin-bottom:.5rem;text-shadow:0 2px 10px rgba(128,0,32,.15);}
@@ -385,7 +388,18 @@ body::after{width:380px;height:380px;background:var(--maroon-light);bottom:-120p
 .wish-text{color:var(--text);font-size:.93rem;line-height:1.4;}
 .sender-line{font-family:'Great Vibes',cursive;font-size:1.5rem;color:var(--maroon);margin:1rem 0 1.5rem;opacity:0;transform:translateY(15px);transition:all .6s ease 1.2s;}
 .screen.active .sender-line{opacity:1;transform:translateY(0);}
-.replay-btn{padding:13px 38px;font-family:'Poppins',sans-serif;font-size:.9rem;letter-spacing:2px;text-transform:uppercase;font-weight:500;background:linear-gradient(135deg,var(--maroon),var(--maroon-light));color:#fff;border:none;border-radius:50px;cursor:pointer;box-shadow:0 10px 30px rgba(128,0,32,.35);opacity:0;transform:translateY(15px);transition:all .6s ease 1.4s,box-shadow .3s;pointer-events:auto;}
+
+/* CSS FITUR REPLY */
+.reply-box{margin-top:1.5rem;opacity:0;transform:translateY(15px);transition:all .6s ease 1.4s;pointer-events:auto;}
+.screen.active .reply-box{opacity:1;transform:translateY(0);}
+.reply-title{font-size:0.85rem;color:#b08090;margin-bottom:0.8rem;font-style:italic;}
+.reply-btns{display:flex;justify-content:center;gap:0.6rem;flex-wrap:wrap;margin-bottom:1.5rem;}
+.btn-reply{padding:10px 20px;font-family:'Poppins',sans-serif;font-size:0.8rem;font-weight:500;text-decoration:none;border-radius:50px;display:inline-flex;align-items:center;gap:6px;transition:transform .2s,box-shadow .2s;cursor:pointer;border:none;}
+.btn-wa{background:#25D366;color:#fff;box-shadow:0 4px 15px rgba(37,211,102,.3);}
+.btn-share{background:#128C7E;color:#fff;box-shadow:0 4px 15px rgba(18,140,126,.3);}
+.btn-copy{background:#e9ecef;color:#495057;box-shadow:0 4px 15px rgba(0,0,0,.1);}
+.btn-reply:hover{transform:translateY(-2px);box-shadow:0 6px 20px rgba(0,0,0,.2);}
+.replay-btn{padding:13px 38px;font-family:'Poppins',sans-serif;font-size:.9rem;letter-spacing:2px;text-transform:uppercase;font-weight:500;background:linear-gradient(135deg,var(--maroon),var(--maroon-light));color:#fff;border:none;border-radius:50px;cursor:pointer;box-shadow:0 10px 30px rgba(128,0,32,.35);opacity:0;transform:translateY(15px);transition:all .6s ease 1.6s,box-shadow .3s;pointer-events:auto;}
 .screen.active .replay-btn{opacity:1;transform:translateY(0);}
 .replay-btn:hover{transform:translateY(-3px);box-shadow:0 15px 40px rgba(128,0,32,.5);}
 .dots{position:fixed;bottom:28px;left:50%;transform:translateX(-50%);display:flex;gap:8px;z-index:50;opacity:0;transition:opacity .5s ease;pointer-events:none;}
@@ -406,27 +420,63 @@ body::after{width:380px;height:380px;background:var(--maroon-light);bottom:-120p
 </style>
 </head>
 <body>
-  <div class="dots" id="dots"><div class="dot active"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div></div>
+<div class="dots" id="dots"><div class="dot active"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div></div>
 <div class="tap-hint" id="tapHint">ketuk untuk lanjut →</div>
 <div class="screen active" data-screen="0"><div class="screen-content"><div class="envelope">💌</div><div class="landing-label">Ada sesuatu<br>untukmu</div><div class="landing-sub">Ketuk untuk membuka</div></div></div>
 <div class="screen" data-screen="1"><div class="screen-content"><div class="reveal-greeting">Halo, <span class="name-highlight">${escapeHTML(data.recipient)}</span> ✨</div><div class="reveal-pretitle">Selamat</div><h1 class="reveal-title">Tahun Baru</h1><div class="reveal-year">${data.year}</div></div></div>
 <div class="screen" data-screen="2"><div class="screen-content"><div class="polaroid"><div class="polaroid-photo">${polaroid}</div><div class="polaroid-caption">Selamat Tahun Baru 🌸</div></div><p class="message-text">"${escapeHTML(data.message)}"</p></div></div>
 <div class="screen" data-screen="3"><div class="screen-content"><h2 class="memories-title">Kenangan Kita</h2><p class="memories-subtitle">Momen berharga yang telah kita lewati</p><div class="memories-viewport"><div class="memories-track" id="trackL">${trackLeft}</div><div class="memories-track slow" id="trackR">${trackRight}</div></div></div></div>
-<div class="screen" data-screen="4"><div class="screen-content"><div class="final-icon">🎊</div><h2 class="final-title">Doa untuk <span class="name-highlight">${escapeHTML(data.recipient)}</span></h2><div class="wish-list"><div class="wish-item"><span class="wish-icon">🌟</span><span class="wish-text">${escapeHTML(data.wish1)}</span></div><div class="wish-item"><span class="wish-icon">💫</span><span class="wish-text">${escapeHTML(data.wish2)}</span></div><div class="wish-item"><span class="wish-icon">🌹</span><span class="wish-text">${escapeHTML(data.wish3)}</span></div><div class="wish-item"><span class="wish-icon">✨</span><span class="wish-text">${escapeHTML(data.wish4)}</span></div></div><p class="sender-line">Dengan cinta, ${escapeHTML(data.sender)} 💐</p><button class="replay-btn" id="replayBtn">Main Lagi 🔄</button></div></div>
+<div class="screen" data-screen="4">
+  <div class="screen-content">
+    <div class="final-icon">🎊</div>
+    <h2 class="final-title">Doa untuk <span class="name-highlight">${escapeHTML(data.recipient)}</span></h2>
+    <div class="wish-list">
+      <div class="wish-item"><span class="wish-icon">🌟</span><span class="wish-text">${escapeHTML(data.wish1)}</span></div>
+      <div class="wish-item"><span class="wish-icon">💫</span><span class="wish-text">${escapeHTML(data.wish2)}</span></div>
+      <div class="wish-item"><span class="wish-icon">🌹</span><span class="wish-text">${escapeHTML(data.wish3)}</span></div>
+      <div class="wish-item"><span class="wish-icon">✨</span><span class="wish-text">${escapeHTML(data.wish4)}</span></div>
+    </div>
+    <p class="sender-line">Dengan cinta, ${escapeHTML(data.sender)} 💐</p>
+    
+    ${replyHTML}
+
+    <button class="replay-btn" id="replayBtn">Main Lagi 🔄</button>
+  </div>
+</div>
 ${mp3AudioTag}
-<button class="music-btn" id="musicBtn" title="Toggle Musik">🔇</button>
+${musicBtnHTML}
 <script>
-const SONG_BPM = ${song.bpm}; const SONG_NOTES = ${JSON.stringify(song.notes)}; const SONG_MELODY = ${JSON.stringify(song.melody)}; const USE_MP3 = ${hasMp3};
 const flowerEmojis=['🌹','🌺','🌸','🏵️','💮','🌷','❁','✿']; function createFlower(){const f=document.createElement('div'); f.className='flower'; f.textContent=flowerEmojis[Math.floor(Math.random()*flowerEmojis.length)]; f.style.left=Math.random()*100+'vw'; f.style.fontSize=(Math.random()*22+14)+'px'; f.style.animationDuration=(Math.random()*8+10)+'s'; f.style.animationDelay=(Math.random()*2)+'s'; f.style.setProperty('--drift',((Math.random()-.5)*280)+'px'); f.style.setProperty('--max-op',(Math.random()*.4+.6).toFixed(2)); f.style.filter='drop-shadow(0 2px 6px rgba(128,0,32,.25))'; document.body.appendChild(f); setTimeout(()=>f.remove(),22000);} for(let i=0;i<12;i++)setTimeout(createFlower,i*120); setInterval(createFlower,450);
 function createSparkle(){const s=document.createElement('div'); s.className='sparkle'; s.style.left=Math.random()*100+'vw'; s.style.top=Math.random()*100+'vh'; s.style.animationDelay=(Math.random()*2)+'s'; s.style.animationDuration=(Math.random()*2+1.5)+'s'; document.body.appendChild(s); setTimeout(()=>s.remove(),5000);} for(let i=0;i<15;i++)createSparkle(); setInterval(createSparkle,550);
-let audioCtx=null,musicPlaying=false,musicTimeout=null,activeOsc=[]; const bgAudio = document.getElementById('bgAudio');
-function playMelody(){if(!audioCtx||!musicPlaying)return; const beat=60/SONG_BPM; let t=audioCtx.currentTime+.1; activeOsc=[]; const master=audioCtx.createGain(); master.gain.value=.32; master.connect(audioCtx.destination); SONG_MELODY.forEach(([note,beats])=>{const dur=beats*beat*.94; const freq=SONG_NOTES[note]; if(!freq){t+=beats*beat;return;} const osc=audioCtx.createOscillator(); const gain=audioCtx.createGain(); osc.type='triangle'; osc.frequency.value=freq; gain.gain.setValueAtTime(0,t); gain.gain.linearRampToValueAtTime(.5,t+.05); gain.gain.linearRampToValueAtTime(.35,t+dur*.5); gain.gain.exponentialRampToValueAtTime(.001,t+dur); osc.connect(gain);gain.connect(master); osc.start(t);osc.stop(t+dur+.05); activeOsc.push(osc); t+=beats*beat;}); const total=(t-audioCtx.currentTime+2.5)*1000; musicTimeout=setTimeout(()=>{if(musicPlaying&&audioCtx)playMelody();},total);}
-function startMusic(){if(musicPlaying)return; try{if(USE_MP3 && bgAudio){bgAudio.volume=0.7; bgAudio.play().catch(()=>{}); musicPlaying=true; musicBtn.textContent='🔊'; return;} if(!audioCtx||audioCtx.state==='closed')audioCtx=new (window.AudioContext||window.webkitAudioContext)(); if(audioCtx.state==='suspended')audioCtx.resume(); musicPlaying=true; musicBtn.textContent='🔊'; playMelody();}catch(e){}}
-function stopMusic(){musicPlaying=false; if(musicTimeout){clearTimeout(musicTimeout);musicTimeout=null;} activeOsc.forEach(o=>{try{o.stop();}catch(e){}}); activeOsc=[]; if(bgAudio){bgAudio.pause();bgAudio.currentTime=0;} if(audioCtx&&audioCtx.state!=='closed'){try{audioCtx.close();}catch(e){}audioCtx=null;} musicBtn.textContent='🔇';}
-const screens=document.querySelectorAll('.screen'); const dots=document.querySelectorAll('.dot'); const dotsEl=document.getElementById('dots'); const tapHint=document.getElementById('tapHint'); const musicBtn=document.getElementById('musicBtn'); const replayBtn=document.getElementById('replayBtn'); let currentScreen=0;
+
+// AUDIO LOGIC (HANYA MP3)
+const bgAudio = document.getElementById('bgAudio');
+const musicBtn = document.getElementById('musicBtn');
+let musicPlaying = false;
+
+function startMusic(){
+  if(!bgAudio || musicPlaying) return;
+  bgAudio.volume = 0.7;
+  bgAudio.play().then(() => {
+    musicPlaying = true;
+    if(musicBtn) musicBtn.textContent = '🔊';
+  }).catch(e => {
+    console.log('Autoplay diblokir browser', e);
+  });
+}
+
+function stopMusic(){
+  if(!bgAudio || !musicPlaying) return;
+  bgAudio.pause();
+  bgAudio.currentTime = 0;
+  musicPlaying = false;
+  if(musicBtn) musicBtn.textContent = '🔇';
+}
+
+const screens=document.querySelectorAll('.screen'); const dots=document.querySelectorAll('.dot'); const dotsEl=document.getElementById('dots'); const tapHint=document.getElementById('tapHint'); const replayBtn=document.getElementById('replayBtn'); let currentScreen=0;
 function goTo(i){if(i<0||i>=screens.length||i===currentScreen)return; screens[currentScreen].classList.remove('active'); dots[currentScreen].classList.remove('active'); currentScreen=i; screens[currentScreen].classList.add('active'); dots[currentScreen].classList.add('active'); dotsEl.classList.toggle('visible',currentScreen>0); tapHint.classList.toggle('hidden',currentScreen===screens.length-1);}
-document.addEventListener('click',(e)=>{if(e.target.closest('button'))return; if(!musicPlaying)startMusic(); if(currentScreen<screens.length-1)goTo(currentScreen+1);});
-musicBtn.addEventListener('click',(e)=>{e.stopPropagation();musicPlaying?stopMusic():startMusic();});
+document.addEventListener('click',(e)=>{if(e.target.closest('button')||e.target.closest('a'))return; if(!musicPlaying)startMusic(); if(currentScreen<screens.length-1)goTo(currentScreen+1);});
+if(musicBtn) { musicBtn.addEventListener('click',(e)=>{e.stopPropagation();musicPlaying?stopMusic():startMusic();}); }
 replayBtn.addEventListener('click',(e)=>{e.stopPropagation();goTo(0);});
 document.addEventListener('keydown',(e)=>{if(e.key==='ArrowRight'||e.key===' '){if(currentScreen<screens.length-1){if(!musicPlaying)startMusic();goTo(currentScreen+1);}}else if(e.key==='ArrowLeft'){if(currentScreen>0)goTo(currentScreen-1);}});
 let wheelLock=false; document.addEventListener('wheel',(e)=>{if(wheelLock)return; wheelLock=true;setTimeout(()=>wheelLock=false,900); if(!musicPlaying)startMusic(); if(e.deltaY>30&&currentScreen<screens.length-1)goTo(currentScreen+1); else if(e.deltaY<-30&&currentScreen>0)goTo(currentScreen-1);});
@@ -434,17 +484,15 @@ function duplicateTrack(track){Array.from(track.children).forEach(item=>track.ap
 <\/script>
 </body>
 </html>`;
-}
-
-/* ============================================================
-   SUBMIT HANDLER (SUDAH DIPERBAIKI - ANTI REFRESH)
+ }
+ /* ============================================================
+   SUBMIT HANDLER
    ============================================================ */
 const generateBtn = document.getElementById('generateBtn');
 const statusEl = document.getElementById('status');
 
-// Event listener ditaruh di tombol, BUKAN di form
 generateBtn.addEventListener('click', async (e) => {
-  e.preventDefault(); // Mencegah refresh
+  e.preventDefault();
   
   statusEl.textContent = '';
   statusEl.className = 'status';
@@ -459,17 +507,17 @@ generateBtn.addEventListener('click', async (e) => {
     const wish2 = document.getElementById('f_wish2').value.trim();
     const wish3 = document.getElementById('f_wish3').value.trim();
     const wish4 = document.getElementById('f_wish4').value.trim();
-    const song = document.getElementById('f_song').value;
     const year = new Date().getFullYear() + 1;
     const mp3File = document.getElementById('f_mp3').files[0];
+    const senderWa = document.getElementById('f_wa').value.trim();
 
-    // Validasi manual (karena form gak di-submit)
     if(!recipient || !sender || !message || !wish1 || !wish2 || !wish3 || !wish4) {
       alert("Mohon isi semua kolom teks terlebih dahulu ya!");
       generateBtn.disabled = false;
       generateBtn.textContent = '✨ Buat & Download Kartu';
       return;
     }
+
     statusEl.textContent = 'Memproses foto polaroid...';
     let polaroid = null;
     const polaroidFile = document.getElementById('f_polaroid').files[0];
@@ -511,8 +559,8 @@ generateBtn.addEventListener('click', async (e) => {
     const html = buildFinalHTML({
       recipient, sender, message,
       wish1, wish2, wish3, wish4,
-      song, year, polaroid, memories,
-      mp3Base64
+      year, polaroid, memories, mp3Base64,
+      senderWa
     });
 
     const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
@@ -538,4 +586,4 @@ generateBtn.addEventListener('click', async (e) => {
 });
 </script>
 </body>
-</html>
+</html>p
