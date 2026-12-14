@@ -1,0 +1,1938 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Buat Kartu Ucapan</title>
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <!-- html2canvas -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+
+  <style>
+    :root {
+      --maroon: #8a1631;
+      --maroon-dark: #680f24;
+      --maroon-soft: #f9eef1;
+      --border-pink: #f0d4dc;
+      --bg-pink: #fff8fa;
+      --text-main: #3d2c31;
+      --text-muted: #9e7e87;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background: linear-gradient(180deg, #fff5f7 0%, #fde8ee 100%);
+      color: var(--text-main);
+      min-height: 100vh;
+      padding: 20px 14px 50px;
+      display: flex;
+      justify-content: center;
+    }
+
+    .app-wrapper {
+      width: 100%;
+      max-width: 440px;
+    }
+
+    .main-card {
+      background: #ffffff;
+      border-radius: 26px;
+      padding: 28px 20px;
+      box-shadow: 0 12px 32px rgba(138, 22, 49, 0.08);
+    }
+
+    .header-title {
+      font-family: 'Great Vibes', cursive;
+      color: var(--maroon);
+      font-size: 2.35rem;
+      text-align: center;
+      line-height: 1.15;
+      margin-bottom: 10px;
+    }
+
+    .header-subtitle {
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 0.92rem;
+      line-height: 1.5;
+      margin-bottom: 22px;
+    }
+
+    /* Banner mode penerima */
+    .recipient-banner {
+      display: none;
+      background: linear-gradient(135deg, var(--maroon), var(--maroon-dark));
+      color: #fff;
+      padding: 14px 16px;
+      border-radius: 16px;
+      text-align: center;
+      margin-bottom: 18px;
+      font-size: 0.92rem;
+      font-weight: 600;
+      box-shadow: 0 8px 20px rgba(138, 22, 49, 0.22);
+    }
+
+    .recipient-banner.show {
+      display: block;
+    }
+
+    body.recipient-mode .form-area {
+      display: none !important;
+    }
+
+    body.recipient-mode .result-section {
+      display: block !important;
+      margin-top: 0 !important;
+    }
+
+    /* ===== OPSI JENIS UCAPAN ===== */
+    .occasion-box {
+      margin-bottom: 22px;
+      background: var(--maroon-soft);
+      padding: 14px;
+      border-radius: 18px;
+      border: 1.5px solid var(--border-pink);
+    }
+
+    .occasion-label {
+      display: block;
+      font-weight: 600;
+      font-size: 0.9rem;
+      color: var(--maroon);
+      margin-bottom: 10px;
+    }
+
+    .occasion-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .tab-btn {
+      border: 1.5px solid var(--border-pink);
+      background: #ffffff;
+      color: var(--maroon);
+      padding: 9px 6px;
+      border-radius: 12px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      text-align: center;
+    }
+
+    .tab-btn.active {
+      background: var(--maroon);
+      color: #ffffff;
+      border-color: var(--maroon);
+      box-shadow: 0 4px 10px rgba(138, 22, 49, 0.22);
+    }
+
+    .custom-occasion-wrap {
+      margin-top: 10px;
+      display: none;
+    }
+
+    .custom-occasion-wrap.show {
+      display: block;
+    }
+
+    fieldset.group-box {
+      border: 1.5px solid var(--border-pink);
+      border-radius: 18px;
+      padding: 16px 14px 14px;
+      margin-bottom: 20px;
+    }
+
+    fieldset.group-box legend {
+      padding: 0 8px;
+      font-weight: 700;
+      font-size: 0.95rem;
+      color: var(--maroon);
+    }
+   .field {
+      margin-bottom: 14px;
+    }
+
+    .field:last-child {
+      margin-bottom: 0;
+    }
+
+    .field label {
+      display: block;
+      font-weight: 600;
+      font-size: 0.88rem;
+      color: var(--maroon);
+      margin-bottom: 7px;
+    }
+
+    .field input[type="text"],
+    .field input[type="tel"],
+    .field input[type="number"],
+    .field textarea {
+      width: 100%;
+      border: 1.5px solid var(--border-pink);
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-family: inherit;
+      font-size: 0.94rem;
+      color: var(--text-main);
+      background: #fffdfd;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .field input::placeholder,
+    .field textarea::placeholder {
+      color: #b49da4;
+    }
+
+    .field input:focus,
+    .field textarea:focus {
+      border-color: var(--maroon);
+      box-shadow: 0 0 0 3px rgba(138, 22, 49, 0.1);
+    }
+
+    .field textarea {
+      min-height: 92px;
+      resize: vertical;
+    }
+
+    .helper-text {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      font-style: italic;
+      margin-top: 6px;
+      line-height: 1.4;
+    }
+
+    /* File Upload */
+    .file-upload-box {
+      border: 1.5px dashed var(--border-pink);
+      background: var(--bg-pink);
+      border-radius: 14px;
+      padding: 10px 12px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .file-upload-box input[type="file"] {
+      display: none;
+    }
+
+    .btn-choose-file {
+      background: var(--maroon);
+      color: #fff;
+      padding: 8px 14px;
+      border-radius: 9px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-block;
+    }
+
+    .file-name {
+      font-size: 0.84rem;
+      color: var(--text-muted);
+      flex: 1;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .btn-generate {
+      width: 100%;
+      background: linear-gradient(135deg, var(--maroon), var(--maroon-dark));
+      color: #ffffff;
+      border: none;
+      padding: 15px;
+      border-radius: 16px;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 8px 20px rgba(138, 22, 49, 0.25);
+      transition: transform 0.15s ease;
+    }
+
+    .btn-generate:active {
+      transform: scale(0.98);
+    }
+
+    /* ================= HASIL SLIDE ================= */
+    .result-section {
+      display: none;
+      margin-top: 26px;
+      animation: fadeIn 0.4s ease;
+    }
+
+    .result-section.show {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .slide-card {
+      background: linear-gradient(160deg, #fff9fb 0%, #fdeef2 100%);
+      border: 2px solid var(--border-pink);
+      border-radius: 24px;
+      padding: 14px 14px 24px;
+      min-height: 520px;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      overflow: hidden;
+      box-shadow: 0 12px 28px rgba(138, 22, 49, 0.12);
+    }
+
+    /* ===== ANIMASI ATAS PER SLIDE ===== */
+    .sky-animation-stage {
+      position: relative;
+      width: 100%;
+      height: 200px;
+      border-radius: 18px;
+      background: radial-gradient(circle at 50% 42%, #1b2c77 0%, #0b1448 60%, #060b2b 100%);
+      overflow: hidden;
+      margin-bottom: 14px;
+      border: 2.5px solid #ffffff;
+      box-shadow: inset 0 0 24px rgba(0, 0, 0, 0.45);
+      flex-shrink: 0;
+    }
+
+    .stars-layer {
+      position: absolute;
+      inset: 0;
+      background-image:
+        radial-gradient(1.5px 1.5px at 12% 20%, #fff 80%, transparent 100%),
+        radial-gradient(1.2px 1.2px at 28% 72%, #d7e3ff 80%, transparent 100%),
+        radial-gradient(1.5px 1.5px at 45% 18%, #fff 80%, transparent 100%),
+        radial-gradient(1.4px 1.4px at 68% 82%, #fff 80%, transparent 100%),
+        radial-gradient(1.2px 1.2px at 82% 28%, #ffe9f3 80%, transparent 100%),
+        radial-gradient(1.5px 1.5px at 90% 62%, #fff 80%, transparent 100%),
+        radial-gradient(1.2px 1.2px at 18% 88%, #cfe0ff 80%, transparent 100%),
+        radial-gradient(1.4px 1.4px at 56% 46%, #fff 80%, transparent 100%);
+      opacity: 0.9;
+      animation: starTwinkle 2.6s ease-in-out infinite alternate;
+    }
+
+    @keyframes starTwinkle {
+      0% { opacity: 0.55; transform: scale(1); }
+      100% { opacity: 1; transform: scale(1.03); }
+    }
+
+    .bg-ring {
+      position: absolute;
+      border-radius: 50%;
+      border: 6px solid rgba(110, 145, 255, 0.16);
+      pointer-events: none;
+    }
+
+    .bg-ring.ring-left {
+      width: 68px;
+      height: 68px;
+      top: 20px;
+      left: 32px;
+      border-width: 5px;
+      animation: ringPulse 3.2s ease-in-out infinite;
+     }
+   .bg-ring.ring-big {
+      width: 125px;
+      height: 125px;
+      bottom: -22px;
+      left: 72px;
+      border-color: rgba(110, 145, 255, 0.13);
+      animation: ringPulse 4s ease-in-out infinite reverse;
+    }
+
+    @keyframes ringPulse {
+      0%, 100% { transform: scale(1); opacity: 0.65; }
+      50% { transform: scale(1.08); opacity: 1; }
+    }
+
+    .avatar-circle {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 148px;
+      height: 148px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 50% 45%, #17276d 0%, #0c164e 100%);
+      border: 4.5px solid #ffffff;
+      box-shadow:
+        0 0 0 6px rgba(255, 255, 255, 0.08),
+        0 0 22px rgba(130, 170, 255, 0.35);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: visible;
+      animation: circleBreath 2.4s ease-in-out infinite;
+    }
+
+    @keyframes circleBreath {
+      0%, 100% { transform: translate(-50%, -50%) scale(1); }
+      50% { transform: translate(-50%, -50%) scale(1.035); }
+    }
+
+    .bear-svg {
+      width: 118px;
+      height: 118px;
+      overflow: visible;
+      animation: bearBounce 1.7s ease-in-out infinite;
+      transform-origin: center bottom;
+    }
+
+    @keyframes bearBounce {
+      0%, 100% { transform: translateY(0) rotate(0deg); }
+      25% { transform: translateY(-4px) rotate(-2deg); }
+      50% { transform: translateY(0) rotate(0deg); }
+      75% { transform: translateY(-4px) rotate(2deg); }
+    }
+
+    .floating-heart {
+      position: absolute;
+      right: -14px;
+      top: 40px;
+      font-size: 18px;
+      filter: drop-shadow(0 2px 6px rgba(255, 90, 130, 0.55));
+      animation: heartFloat 2s ease-in-out infinite;
+    }
+
+    @keyframes heartFloat {
+      0%, 100% { transform: translateY(0) scale(1) rotate(-8deg); opacity: 0.95; }
+      50% { transform: translateY(-8px) scale(1.18) rotate(8deg); opacity: 1; }
+    }
+
+    .sparkle-dot {
+      position: absolute;
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #fff;
+      box-shadow: 0 0 8px #9ec5ff;
+      animation: sparkleBlink 1.8s ease-in-out infinite;
+    }
+    .sparkle-dot.s1 { top: 28px; right: 54px; animation-delay: 0.2s; }
+    .sparkle-dot.s2 { bottom: 26px; left: 54px; animation-delay: 0.7s; }
+
+    @keyframes sparkleBlink {
+      0%, 100% { opacity: 0.25; transform: scale(0.7); }
+      50% { opacity: 1; transform: scale(1.25); }
+    }
+
+    .sky-animation-stage.replay .stars-layer,
+    .sky-animation-stage.replay .avatar-circle,
+    .sky-animation-stage.replay .bear-svg,
+    .sky-animation-stage.replay .floating-heart,
+    .sky-animation-stage.replay .bg-ring {
+      animation: none;
+    }
+
+    .stage-label {
+      position: absolute;
+      bottom: 8px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(255, 255, 255, 0.14);
+      backdrop-filter: blur(4px);
+      color: #ffffff;
+      font-size: 0.68rem;
+      font-weight: 600;
+      padding: 3px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      white-space: nowrap;
+      letter-spacing: 0.03em;
+    }
+
+    /* ===== KONTEN SLIDE ===== */
+    .slide-badge {
+      text-align: center;
+      font-size: 0.76rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--maroon);
+      background: #ffffff;
+      padding: 6px 14px;
+      border-radius: 999px;
+      width: fit-content;
+      margin: 0 auto 12px;
+      border: 1px solid var(--border-pink);
+    }
+
+    .polaroid-wrap {
+      display: flex;
+      justify-content: center;
+      margin-bottom: 14px;
+    }
+
+    .polaroid {
+      background: #ffffff;
+      padding: 8px 8px 14px;
+      border-radius: 6px;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.12);
+      transform: rotate(-2deg);
+      max-width: 165px;
+      width: 100%;
+    }
+
+    .polaroid img {
+      width: 100%;
+      height: 145px;
+      object-fit: cover;
+      border-radius: 4px;
+      display: block;
+      background: #fce8ee;
+    }
+
+    .polaroid-caption {
+      text-align: center;
+      font-family: 'Great Vibes', cursive;
+      font-size: 1.1rem;
+      color: var(--maroon);
+      margin-top: 8px;
+    }
+
+    .slide-content {
+      text-align: center;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 4px 6px;
+    }
+
+    .slide-title {
+      font-family: 'Great Vibes', cursive;
+      font-size: 2rem;
+      color: var(--maroon);
+      margin-bottom: 8px;
+      line-height: 1.15;
+    }
+
+    .slide-subtitle {
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: #b05b71;
+      margin-bottom: 10px;
+    }
+
+    .typewriter-box {
+      font-size: 1rem;
+      line-height: 1.6;
+      color: var(--text-main);
+      min-height: 72px;
+      white-space: pre-wrap;
+      font-weight: 500;
+    }
+
+    .cursor {
+      display: inline-block;
+      width: 2px;
+      height: 1.1em;
+      background: var(--maroon);
+      vertical-align: middle;
+      margin-left: 2px;
+      animation: blink 0.75s infinite;
+    }
+
+    @keyframes blink {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0; }
+    }
+
+    .slide-footer-sender {
+      margin-top: 14px;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    .slide-footer-sender strong {
+      color: var(--maroon);
+    }
+
+    /* ===== KOTAK KONFIRMASI ===== */
+    .confirm-panel {
+      display: none;
+      text-align: left;
+      background: #ffffff;
+      border: 1.5px solid var(--border-pink);
+      border-radius: 16px;
+      padding: 14px;
+      margin: 6px 0 12px;
+      box-shadow: 0 6px 16px rgba(138, 22, 49, 0.06);
+    }
+
+    .confirm-panel.show {
+      display: block;
+    }
+
+    .confirm-badge-ok {
+      display: inline-block;
+      margin-top: 6px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: #1b7f46;
+      background: #e7f8ee;
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    .age-quick-row {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-top: 8px;
+     }
+   .age-chip {
+      border: 1px solid var(--border-pink);
+      background: var(--maroon-soft);
+      color: var(--maroon);
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .age-chip:hover {
+      background: var(--maroon);
+      color: #fff;
+    }
+
+    /* =========================================================
+       MINI GAME MEMORY MATCH (WAJIB SELESAI)
+       ========================================================= */
+    .game-panel {
+      display: none;
+      background: #ffffff;
+      border: 1.5px solid var(--border-pink);
+      border-radius: 18px;
+      padding: 12px;
+      margin: 4px 0 12px;
+      box-shadow: 0 8px 20px rgba(138, 22, 49, 0.08);
+    }
+
+    .game-panel.show {
+      display: block;
+    }
+
+    .game-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--maroon);
+    }
+
+    .memory-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      perspective: 700px;
+    }
+
+    .mem-card {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 3 / 4;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .mem-card-inner {
+      position: absolute;
+      inset: 0;
+      border-radius: 12px;
+      transform-style: preserve-3d;
+      transition: transform 0.42s cubic-bezier(0.2, 0.8, 0.2, 1);
+      box-shadow: 0 4px 10px rgba(138, 22, 49, 0.16);
+    }
+
+    .mem-card.flipped .mem-card-inner,
+    .mem-card.matched .mem-card-inner {
+      transform: rotateY(180deg);
+    }
+
+    .mem-face {
+      position: absolute;
+      inset: 0;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      font-size: 1.55rem;
+    }
+
+    .mem-face.back {
+      background: linear-gradient(145deg, #8a1631, #680f24);
+      color: #ffe9f0;
+      border: 2px solid #fff;
+      font-size: 1.1rem;
+    }
+
+    .mem-face.front {
+      background: linear-gradient(160deg, #fff3f7, #ffe0ea);
+      border: 2px solid var(--maroon);
+      transform: rotateY(180deg);
+    }
+
+    .mem-card.matched .mem-face.front {
+      background: #e7f8ee;
+      border-color: #1b7f46;
+      animation: matchPop 0.45s ease;
+    }
+
+    @keyframes matchPop {
+      0% { transform: rotateY(180deg) scale(1); }
+      50% { transform: rotateY(180deg) scale(1.12); }
+      100% { transform: rotateY(180deg) scale(1); }
+    }
+
+    .game-status {
+      margin-top: 10px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      text-align: center;
+    }
+
+    .game-status.win {
+      color: #1b7f46;
+      font-size: 0.9rem;
+    }
+
+    /* Konfeti kecil game */
+    .game-confetti-box {
+      position: relative;
+      height: 0;
+      overflow: visible;
+    }
+
+    .mini-confetti {
+      position: absolute;
+      width: 7px;
+      height: 7px;
+      border-radius: 2px;
+      pointer-events: none;
+      animation: confettiFall 1.6s ease-out forwards;
+     }
+   @keyframes confettiFall {
+      0% { opacity: 1; transform: translateY(0) rotate(0deg) scale(1); }
+      100% { opacity: 0; transform: translateY(110px) rotate(540deg) scale(0.6); }
+    }
+
+    /* Navigasi Slide */
+    .slide-controls {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 14px;
+      gap: 10px;
+    }
+
+    .nav-btn {
+      flex: 1;
+      background: #ffffff;
+      border: 1.5px solid var(--border-pink);
+      color: var(--maroon);
+      padding: 10px 12px;
+      border-radius: 12px;
+      font-weight: 700;
+      font-size: 0.86rem;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .nav-btn:hover:not(:disabled) {
+      background: var(--maroon-soft);
+    }
+
+    .nav-btn:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    .slide-dots {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #e6c1cc;
+      transition: all 0.25s ease;
+      cursor: pointer;
+    }
+
+    .dot.active {
+      width: 20px;
+      border-radius: 99px;
+      background: var(--maroon);
+    }
+
+    .action-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .btn-secondary {
+      background: #ffffff;
+      border: 1.5px solid var(--maroon);
+      color: var(--maroon);
+      padding: 11px 10px;
+      border-radius: 13px;
+      font-weight: 700;
+      font-size: 0.84rem;
+      cursor: pointer;
+      text-align: center;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+    }
+
+    .btn-wa {
+      background: #25D366;
+      border: none;
+      color: #ffffff;
+      padding: 11px 10px;
+      border-radius: 13px;
+      font-weight: 700;
+      font-size: 0.84rem;
+      cursor: pointer;
+      text-align: center;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+    }
+
+    .btn-share-link {
+      width: 100%;
+      margin-top: 10px;
+      background: linear-gradient(135deg, #101d5c, #1b2c77);
+      color: #ffffff;
+      border: none;
+      padding: 12px;
+      border-radius: 13px;
+      font-weight: 700;
+      font-size: 0.88rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      box-shadow: 0 6px 16px rgba(16, 29, 92, 0.25);
+    }
+
+    .auto-toggle {
+      margin-top: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+    }
+
+    .auto-toggle input {
+      accent-color: var(--maroon);
+      width: 16px;
+      height: 16px;
+    }
+  </style>
+</head>
+<body>
+ div class="app-wrapper">
+    <div class="main-card">
+      <!-- Banner Penerima -->
+      <div class="recipient-banner" id="recipientBanner">
+        💌 Kamu menerima kartu ucapan spesial! Selesaikan mini game dulu ya 🎮
+      </div>
+
+      <div class="form-area" id="formArea">
+        <h1 class="header-title">Buat Kartu Ucapan</h1>
+        <p class="header-subtitle">
+          Isi data di bawah → klik Generate → dapat file siap kirim 💝
+        </p>
+
+        <!-- ================= OPSI JENIS UCAPAN ================= -->
+        <div class="occasion-box">
+          <span class="occasion-label">🎯 Pilih Jenis Ucapan</span>
+          <div class="occasion-tabs">
+            <button type="button" class="tab-btn active" data-type="ultah">
+              🎂 Ulang Tahun
+            </button>
+            <button type="button" class="tab-btn" data-type="tahunbaru">
+              🎆 Tahun Baru
+            </button>
+            <button type="button" class="tab-btn" data-type="custom">
+              ✍️ Ucapan Sendiri
+            </button>
+          </div>
+
+          <div class="custom-occasion-wrap" id="customOccasionWrap">
+            <div class="field" style="margin-top: 10px; margin-bottom: 0;">
+              <label for="customOccasionTitle">Tulis Jenis / Judul Ucapanmu</label>
+              <input
+                type="text"
+                id="customOccasionTitle"
+                placeholder="cth: Selamat Wisuda / Happy Anniversary"
+              />
+            </div>
+          </div>
+        </div>
+
+        <!-- ================= DATA UCAPAN ================= -->
+        <fieldset class="group-box">
+          <legend>💌 Data Ucapan</legend>
+          <p class="helper-text" style="margin-top: 0; margin-bottom: 12px; font-style: normal;">
+            Nama penerima dan umur (khusus ulang tahun) <strong>wajib diisi</strong> saat slide konfirmasi.
+          </p>
+
+          <div class="field">
+            <label for="ucapanUtama">Ucapan Utama</label>
+            <textarea
+              id="ucapanUtama"
+              placeholder="Tulis ucapan utamamu di sini..."
+            ></textarea>
+          </div>
+        </fieldset>
+
+        <!-- ================= KONTAK ================= -->
+        <fieldset class="group-box">
+          <legend>📱 Kontak Kamu (Untuk Dibalas)</legend>
+          <div class="field">
+            <label for="nomorWa">Nomor WhatsApp</label>
+            <input type="tel" id="nomorWa" placeholder="cth: 628123456789" />
+            <p class="helper-text">
+              Awali dengan 62 (tanpa + atau 0). Jika diisi, penerima bisa langsung membalas lewat WA atau Share ke Status.
+            </p>
+          </div>
+        </fieldset>
+
+        <!-- ================= DOA & HARAPAN ================= -->
+        <fieldset class="group-box">
+          <legend>🌟 Doa &amp; Harapan</legend>
+          <p class="helper-text" style="margin-top: 0; margin-bottom: 12px; font-style: normal;">
+            Setiap harapan akan ditampilkan di <strong>slide terpisah</strong> dengan animasi ketikan.
+          </p>
+
+          <div class="field">
+            <label for="harapan1">Harapan 1</label>
+            <input type="text" id="harapan1" placeholder="cth: Semoga sehat selalu" />
+          </div>
+
+          <div class="field">
+            <label for="harapan2">Harapan 2</label>
+            <input type="text" id="harapan2" placeholder="cth: Rezeki dilancarkan" />
+          </div>
+
+          <div class="field">
+            <label for="harapan3">Harapan 3</label>
+            <input type="text" id="harapan3" placeholder="cth: Semua impian tercapai" />
+          </div>
+
+          <div class="field">
+            <label for="harapan4">Harapan 4</label>
+            <input type="text" id="harapan4" placeholder="cth: Selalu bahagia" />
+          </div>
+        </fieldset>
+
+        <!-- ================= FOTO ================= -->
+        <fieldset class="group-box">
+          <legend>📸 Foto</legend>
+          <div class="field">
+            <label>Foto Polaroid (1 foto)</label>
+            <div class="file-upload-box">
+              <label for="fotoInput" class="btn-choose-file">Pilih File</label>
+              <input type="file" id="fotoInput" accept="image/*" />
+              <span class="file-name" id="fileName">Tidak ada file yang dipilih</span>
+            </div>
+            <p class="helper-text">
+              Catatan: untuk link interaktif, foto otomatis dikompres kecil agar link tetap ringan.
+            </p>
+          </div>
+        </fieldset>
+
+        <button type="button" class="btn-generate" id="btnGenerate">
+          ✨ Generate Kartu Ucapan
+        </button>
+      </div>
+           <!-- ================= HASIL SLIDE ================= -->
+      <div class="result-section" id="resultSection">
+        <div class="slide-card" id="slideCard">
+
+          <!-- ===== ANIMASI ATAS (PER SLIDE) ===== -->
+          <div class="sky-animation-stage" id="skyStage">
+            <div class="stars-layer"></div>
+            <div class="bg-ring ring-left"></div>
+            <div class="bg-ring ring-big"></div>
+            <div class="sparkle-dot s1"></div>
+            <div class="sparkle-dot s2"></div>
+
+            <div class="avatar-circle">
+              <svg class="bear-svg" viewBox="0 0 160 160" xmlns="http://www.w3.org/2000/svg">
+                <circle cx="48" cy="40" r="15" fill="#6b3e26" stroke="#fff" stroke-width="3"/>
+                <circle cx="112" cy="40" r="15" fill="#6b3e26" stroke="#fff" stroke-width="3"/>
+                <circle cx="48" cy="40" r="7" fill="#4d2b18"/>
+                <circle cx="112" cy="40" r="7" fill="#4d2b18"/>
+
+                <path d="M40 86 C38 54, 62 42, 80 42 C98 42, 122 54, 120 86 C132 92, 134 118, 120 132 C106 142, 54 142, 40 132 C26 118, 28 92, 40 86 Z"
+                      fill="#ffffff" stroke="#6b3e26" stroke-width="3.5" stroke-linejoin="round"/>
+
+                <path d="M70 106 L80 112 L70 118 Z" fill="#6b3e26"/>
+                <path d="M90 106 L80 112 L90 118 Z" fill="#6b3e26"/>
+                <circle cx="80" cy="112" r="4" fill="#4d2b18"/>
+
+                <path d="M116 94 C128 86, 136 88, 137 95 C138 102, 128 106, 120 108"
+                      fill="#ffffff" stroke="#6b3e26" stroke-width="3.2" stroke-linecap="round"/>
+
+                <circle cx="63" cy="82" r="4.2" fill="#4d2b18"/>
+                <circle cx="97" cy="82" r="4.2" fill="#4d2b18"/>
+
+                <ellipse cx="52" cy="94" rx="9" ry="6.5" fill="#ffb6c1" opacity="0.85"/>
+                <ellipse cx="108" cy="94" rx="9" ry="6.5" fill="#ffb6c1" opacity="0.85"/>
+
+                <path d="M77 88 Q80 92 83 88" fill="none" stroke="#6b3e26" stroke-width="2.5" stroke-linecap="round"/>
+                <ellipse cx="80" cy="94" rx="4.2" ry="5.5" fill="#7c3a2d"/>
+                <ellipse cx="80" cy="96" rx="2.4" ry="3" fill="#ff8fa3"/>
+              </svg>
+
+              <div class="floating-heart">💖</div>
+            </div>
+
+            <div class="stage-label" id="stageLabel">Animasi Slide 1</div>
+          </div>
+
+          <div class="slide-badge" id="slideBadge">Slide 1</div>
+
+          <div class="slide-content">
+            <!-- Kotak Konfirmasi Nama Penerima (WAJIB) -->
+            <div class="confirm-panel" id="confirmNamePanel">
+              <div class="field" style="margin-bottom: 0;">
+                <label for="slidePenerima">Konfirmasi Nama Penerima <span style="color:#d92626;">*wajib</span></label>
+                <input type="text" id="slidePenerima" placeholder="cth: Sarah" />
+              </div>
+              <span class="confirm-badge-ok">
+                ✓ Nama penerima wajib diisi untuk lanjut
+              </span>
+                 </div>
+                        <!-- Kotak Konfirmasi Umur (khusus Ulang Tahun, WAJIB) -->
+            <div class="confirm-panel" id="confirmAgePanel">
+              <div class="field" style="margin-bottom: 0;">
+                <label for="slideUmur">Konfirmasi Umur (Ulang Tahun ke-) <span style="color:#d92626;">*wajib</span></label>
+                <input type="number" id="slideUmur" min="1" max="150" placeholder="cth: 20" />
+                <div class="age-quick-row">
+                  <button type="button" class="age-chip" data-age="17">17</button>
+                  <button type="button" class="age-chip" data-age="18">18</button>
+                  <button type="button" class="age-chip" data-age="20">20</button>
+                  <button type="button" class="age-chip" data-age="25">25</button>
+                </div>
+              </div>
+              <span class="confirm-badge-ok">
+                ✓ Umur wajib diisi untuk lanjut
+              </span>
+            </div>
+
+            <!-- ===== MINI GAME MEMORY MATCH (WAJIB SELESAI) ===== -->
+            <div class="game-panel" id="gamePanel">
+              <div class="game-header">
+                <span>🧩 Cocokkan 4 Pasangan Kartu</span>
+                <span id="gameProgress">0 / 4</span>
+              </div>
+              <div class="memory-grid" id="memoryGrid"></div>
+              <div class="game-confetti-box" id="gameConfettiBox"></div>
+              <div class="game-status" id="gameStatus">
+                Klik kartu untuk membuka. Wajib selesaikan semua pasangan!
+              </div>
+            </div>
+
+            <div class="polaroid-wrap" id="polaroidWrap">
+              <div class="polaroid">
+                <img id="polaroidImg" alt="Foto Polaroid" />
+                <div class="polaroid-caption" id="polaroidCaption">Memory</div>
+              </div>
+            </div>
+
+            <div class="slide-subtitle" id="slideSubtitle"></div>
+            <h2 class="slide-title" id="slideTitle"></h2>
+            <div class="typewriter-box" id="typewriterBox"></div>
+
+            <div class="slide-footer-sender" id="slideSender"></div>
+          </div>
+        </div>
+
+        <!-- Navigasi Slide -->
+        <div class="slide-controls">
+          <button type="button" class="nav-btn" id="btnPrev">◀ Sebelumnya</button>
+          <div class="slide-dots" id="slideDots"></div>
+          <button type="button" class="nav-btn" id="btnNext">Selanjutnya ▶</button>
+        </div>
+
+        <!-- Auto Play -->
+        <div class="auto-toggle">
+          <input type="checkbox" id="autoPlayCheck" />
+          <label for="autoPlayCheck">Putar otomatis per slide</label>
+        </div>
+
+        <!-- Aksi Simpan / Kirim / Link -->
+        <div class="action-row">
+          <button type="button" class="btn-secondary" id="btnDownload">
+            ⬇️ Simpan Slide
+          </button>
+          <a class="btn-wa" id="btnWaShare" target="_blank" rel="noopener">
+            💬 Kirim / Balas WA
+          </a>
+        </div>
+
+        <button type="button" class="btn-share-link" id="btnShareLink">
+          🔗 Salin Link Interaktif (Penerima Bisa Main Game)
+        </button>
+      </div>
+    </div>
+</div>
+  <script>
+    // ================= STATE =================
+    const state = {
+      occasionType: 'ultah',
+      slides: [],
+      currentSlide: 0,
+      photoDataUrl: '',
+      penerima: '',
+      umur: '',
+      typingTimer: null,
+      autoTimer: null,
+      // Game state
+      gameCompleted: false,
+      gameFirstCard: null,
+      gameLock: false,
+      gameMatchedPairs: 0,
+      isRecipientMode: false
+    };
+
+    // ================= ELEMEN FORM =================
+    const tabButtons = document.querySelectorAll('.tab-btn');
+    const customOccasionWrap = document.getElementById('customOccasionWrap');
+    const customOccasionTitle = document.getElementById('customOccasionTitle');
+    const ucapanUtamaInput = document.getElementById('ucapanUtama');
+    const nomorWaInput = document.getElementById('nomorWa');
+    const harapanInputs = [
+      document.getElementById('harapan1'),
+      document.getElementById('harapan2'),
+      document.getElementById('harapan3'),
+      document.getElementById('harapan4')
+    ];
+    const fotoInput = document.getElementById('fotoInput');
+    const fileNameSpan = document.getElementById('fileName');
+
+    // ================= ELEMEN HASIL =================
+    const recipientBanner = document.getElementById('recipientBanner');
+    const btnGenerate = document.getElementById('btnGenerate');
+    const resultSection = document.getElementById('resultSection');
+    const slideCard = document.getElementById('slideCard');
+    const skyStage = document.getElementById('skyStage');
+    const stageLabel = document.getElementById('stageLabel');
+    const slideBadge = document.getElementById('slideBadge');
+    const confirmNamePanel = document.getElementById('confirmNamePanel');
+    const confirmAgePanel = document.getElementById('confirmAgePanel');
+    const slidePenerimaInput = document.getElementById('slidePenerima');
+    const slideUmurInput = document.getElementById('slideUmur');
+    const ageChips = document.querySelectorAll('.age-chip');
+
+    const gamePanel = document.getElementById('gamePanel');
+    const memoryGrid = document.getElementById('memoryGrid');
+    const gameProgress = document.getElementById('gameProgress');
+    const gameStatus = document.getElementById('gameStatus');
+    const gameConfettiBox = document.getElementById('gameConfettiBox');
+
+    const polaroidWrap = document.getElementById('polaroidWrap');
+    const polaroidImg = document.getElementById('polaroidImg');
+    const polaroidCaption = document.getElementById('polaroidCaption');
+    const slideSubtitle = document.getElementById('slideSubtitle');
+    const slideTitle = document.getElementById('slideTitle');
+    const typewriterBox = document.getElementById('typewriterBox');
+    const slideSender = document.getElementById('slideSender');
+
+    const btnPrev = document.getElementById('btnPrev');
+    const btnNext = document.getElementById('btnNext');
+    const slideDots = document.getElementById('slideDots');
+    const autoPlayCheck = document.getElementById('autoPlayCheck');
+    const btnDownload = document.getElementById('btnDownload');
+    const btnWaShare = document.getElementById('btnWaShare');
+    const btnShareLink = document.getElementById('btnShareLink');
+
+    // ================= TEMPLATE =================
+    const templates = {
+      ultah: {
+        ucapanPlaceholder: 'cth: Selamat bertambah usia! Semoga di tahun yang baru ini...',
+        ucapanDefault: 'Selamat ulang tahun! Semoga di usia yang baru ini semua hal baik datang menghampirimu.',
+        harapanPlaceholders: [
+          'cth: Panjang umur & sehat selalu',
+          'cth: Rezeki dilancarkan',
+          'cth: Semua impian tercapai',
+          'cth: Selalu bahagia & dikelilingi orang baik'
+        ],
+       defaultHarapan: [
+          'Semoga sehat selalu dan panjang umur',
+          'Rezeki dilancarkan setiap langkahnya',
+          'Semua impian dan cita-cita tercapai',
+          'Selalu bahagia bersama orang tersayang'
+        ]
+      },
+      tahunbaru: {
+        ucapanPlaceholder: 'cth: Di tahun yang baru ini, semoga...',
+        ucapanDefault: 'Selamat Tahun Baru! Mari sambut lembaran baru dengan penuh harapan dan kebahagiaan.',
+        harapanPlaceholders: [
+          'cth: Tahun yang penuh keberuntungan',
+          'cth: Kesehatan & kedamaian',
+          'cth: Karier makin bersinar',
+          'cth: Momen indah bersama keluarga'
+        ],
+        defaultHarapan: [
+          'Semoga tahun baru penuh keberuntungan',
+          'Diberikan kesehatan dan ketenangan hati',
+          'Karier dan usaha semakin bersinar',
+          'Semakin banyak momen indah bersama keluarga'
+        ]
+      },
+      custom: {
+        ucapanPlaceholder: 'Tulis ucapan spesialmu di sini...',
+        ucapanDefault: 'Terima kasih atas segala kenangan indah dan kebersamaan yang telah dilalui.',
+        harapanPlaceholders: [
+          'cth: Semoga sukses selalu',
+          'cth: Bahagia selalu',
+          'cth: Lancar segala urusan',
+          'cth: Tetap jadi pribadi hebat'
+        ],
+        defaultHarapan: [
+          'Semoga sukses selalu di setiap langkah',
+          'Selalu dikelilingi kebahagiaan',
+          'Segala urusan dilancarkan',
+          'Tetap menjadi pribadi yang hebat dan menginspirasi'
+        ]
+      }
+    };
+
+    // ================= TAB JENIS UCAPAN =================
+    function applyTemplateUI(type) {
+      state.occasionType = type;
+      const tpl = templates[type];
+
+      tabButtons.forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.type === type);
+      });
+
+      customOccasionWrap.classList.toggle('show', type === 'custom');
+
+      ucapanUtamaInput.placeholder = tpl.ucapanPlaceholder;
+      harapanInputs.forEach((input, idx) => {
+        input.placeholder = tpl.harapanPlaceholders[idx];
+      });
+    }
+
+    tabButtons.forEach(btn => {
+      btn.addEventListener('click', () => applyTemplateUI(btn.dataset.type));
+    });
+
+    applyTemplateUI('ultah');
+
+    // ================= FOTO UPLOAD =================
+    fotoInput.addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (!file) {
+        fileNameSpan.textContent = 'Tidak ada file yang dipilih';
+        state.photoDataUrl = '';
+        return;
+      }
+      fileNameSpan.textContent = file.name;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        state.photoDataUrl = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    });
+
+    // ================= HELPER =================
+    function getPenerima() {
+      return state.penerima.trim() || 'Penerima';
+    }
+    function getUmurText() {
+      return state.umur.trim() ? state.umur.trim() : '...';
+    }
+
+    // ================= REPLAY ANIMASI ATAS =================
+    function replaySkyAnimation(slideIndex, labelText) {
+      stageLabel.textContent = labelText || `Animasi Slide ${slideIndex + 1}`;
+      skyStage.classList.add('replay');
+      void skyStage.offsetWidth;
+      skyStage.classList.remove('replay');
+   }
+   // =========================================================
+    // MEMORY MATCH GAME (EMOJI: ❤️ 🥳 🤗 😆) - WAJIB SELESAI
+    // =========================================================
+    const GAME_EMOJIS = ['❤️', '🥳', '🤗', '😆'];
+
+    function initMemoryGame() {
+      state.gameCompleted = false;
+      state.gameFirstCard = null;
+      state.gameLock = false;
+      state.gameMatchedPairs = 0;
+      gameProgress.textContent = `0 / ${GAME_EMOJIS.length}`;
+      gameStatus.textContent = 'Klik kartu untuk membuka. Wajib selesaikan semua pasangan!';
+      gameStatus.classList.remove('win');
+      gameConfettiBox.innerHTML = '';
+
+      // Buat 8 kartu (4 pasang) lalu acak
+      const deck = [...GAME_EMOJIS, ...GAME_EMOJIS];
+      for (let i = deck.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [deck[i], deck[j]] = [deck[j], deck[i]];
+      }
+
+      memoryGrid.innerHTML = '';
+      deck.forEach((emoji, idx) => {
+        const card = document.createElement('div');
+        card.className = 'mem-card';
+        card.dataset.emoji = emoji;
+        card.dataset.index = idx;
+        card.innerHTML = `
+          <div class="mem-card-inner">
+            <div class="mem-face back">🧸</div>
+            <div class="mem-face front">${emoji}</div>
+          </div>
+        `;
+        card.addEventListener('click', () => onCardClick(card));
+        memoryGrid.appendChild(card);
+      });
+
+      updateNextButtonState();
+    }
+
+    function onCardClick(card) {
+      if (state.gameLock) return;
+      if (card.classList.contains('flipped') || card.classList.contains('matched')) return;
+
+      card.classList.add('flipped');
+
+      if (!state.gameFirstCard) {
+        state.gameFirstCard = card;
+        return;
+      }
+
+      // Kartu kedua diklik
+      const secondCard = card;
+      const firstCard = state.gameFirstCard;
+      state.gameFirstCard = null;
+
+      if (firstCard.dataset.emoji === secondCard.dataset.emoji) {
+        // Cocok!
+        firstCard.classList.add('matched');
+        secondCard.classList.add('matched');
+        state.gameMatchedPairs++;
+        gameProgress.textContent = `${state.gameMatchedPairs} / ${GAME_EMOJIS.length}`;
+
+        if (state.gameMatchedPairs === GAME_EMOJIS.length) {
+          finishMemoryGame();
+        }
+      } else {
+        // Tidak cocok -> balik lagi
+        state.gameLock = true;
+        setTimeout(() => {
+          firstCard.classList.remove('flipped');
+          secondCard.classList.remove('flipped');
+          state.gameLock = false;
+        }, 720);
+      }
+    }
+
+    function finishMemoryGame() {
+      state.gameCompleted = true;
+      gameStatus.textContent = '🎉 Yeay! Semua pasangan cocok! Ucapan spesial terbuka ▶';
+      gameStatus.classList.add('win');
+
+      // Konfeti kecil
+      const colors = ['#ff416c', '#ffb703', '#4facfe', '#43e97b', '#fa709a'];
+      for (let i = 0; i < 18; i++) {
+        const c = document.createElement('span');
+        c.className = 'mini-confetti';
+        c.style.left = Math.random() * 95 + '%';
+        c.style.background = colors[Math.floor(Math.random() * colors.length)];
+        c.style.animationDelay = (Math.random() * 0.4) + 's';
+        gameConfettiBox.appendChild(c);
+      }
+
+      updateNextButtonState();
+      scheduleAutoNext();
+    }
+
+    function updateNextButtonState() {
+      if (!state.slides.length) return;
+      const cur = state.slides[state.currentSlide];
+      if (cur?.type === 'game' && !state.gameCompleted) {
+        btnNext.disabled = true;
+        btnNext.textContent = '🔒 Selesaikan Game';
+      } else {
+        btnNext.disabled = state.currentSlide === state.slides.length - 1;
+        btnNext.textContent = 'Selanjutnya ▶';
+      }
+   }
+   // ================= BUAT DAFTAR SLIDE =================
+    function buildSlides() {
+      const tpl = templates[state.occasionType];
+      const ucapanUtama = ucapanUtamaInput.value.trim() || tpl.ucapanDefault;
+      const customTitle =
+        state.occasionType === 'custom'
+          ? (customOccasionTitle.value.trim() || 'Ucapan Spesial')
+          : '';
+
+      const slides = [];
+
+      // 1) SLIDE KONFIRMASI NAMA PENERIMA (WAJIB)
+      slides.push({
+        type: 'confirm-name',
+        badge: 'Konfirmasi Nama',
+        stageLabel: '✨ Slide Konfirmasi Nama'
+      });
+
+      // 2) SLIDE KONFIRMASI UMUR (khusus Ulang Tahun, WAJIB)
+      if (state.occasionType === 'ultah') {
+        slides.push({
+          type: 'confirm-age',
+          badge: 'Konfirmasi Umur',
+          stageLabel: '🎂 Slide Konfirmasi Umur'
+        });
+      }
+
+      // 3) SLIDE MINI GAME MEMORY MATCH (WAJIB SELESAI)
+      slides.push({
+        type: 'game',
+        badge: 'Mini Game 🧩',
+        stageLabel: '🎮 Game Mencocokkan Gambar'
+      });
+
+      // 4) SLIDE UCAPAN UTAMA + POLAROID
+      slides.push({
+        type: 'main',
+        badge: 'Slide Utama',
+        stageLabel:
+          state.occasionType === 'ultah'
+            ? '🎉 Ulang Tahun Spesial'
+            : state.occasionType === 'tahunbaru'
+            ? '🎆 Tahun Baru Spesial'
+            : '💌 Ucapan Spesial',
+        showPhoto: true,
+        subtitle:
+          state.occasionType === 'ultah'
+            ? `🎂 Ulang Tahun ke-${getUmurText()}`
+            : state.occasionType === 'tahunbaru'
+            ? '🎆 Happy New Year'
+            : '💌 Ucapan Spesial',
+        title:
+          state.occasionType === 'ultah'
+            ? `Selamat Ulang Tahun, ${getPenerima()}!`
+            : state.occasionType === 'tahunbaru'
+            ? `Selamat Tahun Baru, ${getPenerima()}!`
+            : customTitle,
+        getText: () => {
+          if (state.occasionType === 'ultah') {
+            return `Selamat ulang tahun ke-${getUmurText()}, ${getPenerima()}!\n\n${ucapanUtama}`;
+          }
+          return ucapanUtama;
+        },
+        getSender: () => `Untuk: ${getPenerima()}`
+      });
+
+      // 5) SLIDE HARAPAN 1-4 (terpisah per slide)
+      harapanInputs.forEach((input, idx) => {
+        const teks = input.value.trim() || tpl.defaultHarapan[idx];
+        slides.push({
+          type: 'hope',
+          badge: `Doa & Harapan ${idx + 1}`,
+          stageLabel: `🌟 Harapan ke-${idx + 1}`,
+          showPhoto: false,
+          getSubtitle: () => `✨ Harapan ke-${idx + 1} untuk ${getPenerima()}`,
+          title: 'Doa & Harapan',
+          getText: () => teks,
+          getSender: () => `Untuk: ${getPenerima()}`
+        });
+      });
+
+      return slides;
+   }
+      // ================= TYPEWRITER =================
+    function runTypewriter(text, container, onFinish) {
+      if (state.typingTimer) clearTimeout(state.typingTimer);
+      container.innerHTML = '';
+
+      const textSpan = document.createElement('span');
+      const cursorSpan = document.createElement('span');
+      cursorSpan.className = 'cursor';
+      container.appendChild(textSpan);
+      container.appendChild(cursorSpan);
+
+      let i = 0;
+      const speed = 38;
+
+      function typeNext() {
+        if (i < text.length) {
+          textSpan.textContent += text.charAt(i);
+          i++;
+          state.typingTimer = setTimeout(typeNext, speed);
+        } else {
+          cursorSpan.style.display = 'none';
+          if (typeof onFinish === 'function') onFinish();
+        }
+      }
+      typeNext();
+    }
+
+    // ================= RENDER SLIDE =================
+    function renderSlide(index) {
+      if (!state.slides.length) return;
+      if (index < 0) index = 0;
+      if (index >= state.slides.length) index = state.slides.length - 1;
+
+      state.currentSlide = index;
+      const slide = state.slides[index];
+
+      replaySkyAnimation(index, slide.stageLabel);
+      slideBadge.textContent = `${slide.badge} (${index + 1}/${state.slides.length})`;
+
+      // Reset tampilan
+      confirmNamePanel.classList.remove('show');
+      confirmAgePanel.classList.remove('show');
+      gamePanel.classList.remove('show');
+      polaroidWrap.style.display = 'none';
+      slideTitle.textContent = '';
+      slideSubtitle.textContent = '';
+      slideSender.innerHTML = '';
+
+      // ===== SLIDE KONFIRMASI NAMA =====
+      if (slide.type === 'confirm-name') {
+        confirmNamePanel.classList.add('show');
+        slidePenerimaInput.value = state.penerima;
+        slideTitle.textContent = 'Konfirmasi Nama';
+        slideSubtitle.textContent = 'Kartu ini ditujukan untuk siapa? (Wajib diisi)';
+        slideSender.innerHTML = `Untuk: <strong>${getPenerima()}</strong>`;
+
+        runTypewriter(
+          'Silakan isi nama Penerima di atas, lalu lanjut ke slide berikutnya.',
+          typewriterBox,
+          scheduleAutoNext
+        );
+      }
+
+      // ===== SLIDE KONFIRMASI UMUR =====
+      else if (slide.type === 'confirm-age') {
+        confirmAgePanel.classList.add('show');
+        slideUmurInput.value = state.umur;
+        slideTitle.textContent = 'Konfirmasi Umur';
+        slideSubtitle.textContent = `Untuk ${getPenerima()} — Ulang tahun ke berapa? (Wajib diisi)`;
+        slideSender.innerHTML = `Untuk: <strong>${getPenerima()}</strong>`;
+
+        const umurText = state.umur.trim()
+          ? `Selamat ulang tahun yang ke-${state.umur.trim()}, ${getPenerima()}!`
+          : 'Silakan isi umur di atas untuk melanjutkan ucapan ulang tahun.';
+
+        runTypewriter(umurText, typewriterBox, scheduleAutoNext);
+      }
+
+      // ===== SLIDE MINI GAME MEMORY MATCH =====
+      else if (slide.type === 'game') {
+        gamePanel.classList.add('show');
+        slideTitle.textContent = 'Mini Game';
+        slideSubtitle.textContent = 'Cocokkan 4 pasangan kartu: ❤️ 🥳 🤗 😆 (Wajib selesai)';
+        slideSender.innerHTML = `Untuk: <strong>${getPenerima()}</strong>`;
+
+        if (!state.gameCompleted) {
+          initMemoryGame();
+        }
+        gamePanel.classList.add('show');
+        updateNextButtonState();
+
+        runTypewriter(
+          'Temukan semua pasangan kartu yang sama untuk membuka ucapan spesialmu!',
+          typewriterBox
+        );
+      }
+
+      // ===== SLIDE UCAPAN UTAMA =====
+      else if (slide.type === 'main') {
+        slideTitle.textContent = slide.title;
+        slideSubtitle.textContent = slide.subtitle;
+        slideSender.innerHTML = slide.getSender();
+
+        if (slide.showPhoto && state.photoDataUrl) {
+          polaroidWrap.style.display = 'flex';
+          polaroidImg.src = state.photoDataUrl;
+          polaroidCaption.textContent = getPenerima();
+        }
+
+        runTypewriter(slide.getText(), typewriterBox, scheduleAutoNext);
+      }
+
+      // ===== SLIDE HARAPAN =====
+      else if (slide.type === 'hope') {
+        slideTitle.textContent = slide.title;
+        slideSubtitle.textContent = slide.getSubtitle();
+        slideSender.innerHTML = slide.getSender();
+
+        runTypewriter(slide.getText(), typewriterBox, scheduleAutoNext);
+      }
+
+      // Navigasi & dots
+      btnPrev.disabled = index === 0;
+      updateNextButtonState();
+      renderDots();
+      updateWaLink();
+    }
+
+    function scheduleAutoNext() {
+      if (autoPlayCheck.checked && state.currentSlide < state.slides.length - 1) {
+        if (state.autoTimer) clearTimeout(state.autoTimer);
+        state.autoTimer = setTimeout(() => {
+          const cur = state.slides[state.currentSlide];
+          if (cur.type === 'confirm-name' && !state.penerima.trim()) return;
+          if (cur.type === 'confirm-age' && !state.umur.trim()) return;
+          if (cur.type === 'game' && !state.gameCompleted) return;
+          renderSlide(state.currentSlide + 1);
+        }, 1500);
+      }
+   }
+   unction renderDots() {
+      slideDots.innerHTML = '';
+      state.slides.forEach((_, idx) => {
+        const dot = document.createElement('span');
+        dot.className = 'dot' + (idx === state.currentSlide ? ' active' : '');
+        dot.addEventListener('click', () => {
+          if (state.autoTimer) clearTimeout(state.autoTimer);
+          const cur = state.slides[state.currentSlide];
+          // Cegah lompat keluar dari slide wajib jika belum lengkap
+          if (cur?.type === 'confirm-name' && !state.penerima.trim()) {
+            alert('Mohon isi Nama Penerima terlebih dahulu.');
+            return;
+          }
+          if (cur?.type === 'confirm-age' && !state.umur.trim()) {
+            alert('Mohon isi Umur terlebih dahulu.');
+            return;
+          }
+          if (cur?.type === 'game' && !state.gameCompleted) {
+            alert('Selesaikan mini game terlebih dahulu ya!');
+            return;
+          }
+          renderSlide(idx);
+        });
+        slideDots.appendChild(dot);
+      });
+    }
+
+    // ================= INPUT KONFIRMASI =================
+    slidePenerimaInput.addEventListener('input', () => {
+      state.penerima = slidePenerimaInput.value;
+      slideSender.innerHTML = `Untuk: <strong>${getPenerima()}</strong>`;
+      updateWaLink();
+    });
+
+    slideUmurInput.addEventListener('input', () => {
+      state.umur = slideUmurInput.value;
+      if (state.slides[state.currentSlide]?.type === 'confirm-age') {
+        const umurText = state.umur.trim()
+          ? `Selamat ulang tahun yang ke-${state.umur.trim()}, ${getPenerima()}!`
+          : 'Silakan isi umur di atas untuk melanjutkan ucapan ulang tahun.';
+        runTypewriter(umurText, typewriterBox, scheduleAutoNext);
+      }
+      updateWaLink();
+    });
+
+    ageChips.forEach(chip => {
+      chip.addEventListener('click', () => {
+        const age = chip.dataset.age;
+        state.umur = age;
+        slideUmurInput.value = age;
+        const umurText = `Selamat ulang tahun yang ke-${age}, ${getPenerima()}!`;
+        runTypewriter(umurText, typewriterBox, scheduleAutoNext);
+        updateWaLink();
+      });
+    });
+
+    // ================= NAVIGASI =================
+    btnPrev.addEventListener('click', () => {
+      if (state.autoTimer) clearTimeout(state.autoTimer);
+      renderSlide(state.currentSlide - 1);
+    });
+
+    btnNext.addEventListener('click', () => {
+      if (state.autoTimer) clearTimeout(state.autoTimer);
+      const cur = state.slides[state.currentSlide];
+
+      if (cur?.type === 'confirm-name') {
+        if (!slidePenerimaInput.value.trim()) {
+          alert('Nama Penerima WAJIB diisi terlebih dahulu ya.');
+          slidePenerimaInput.focus();
+          return;
+        }
+        state.penerima = slidePenerimaInput.value.trim();
+      }
+      if (cur?.type === 'confirm-age') {
+        if (!slideUmurInput.value.trim()) {
+          alert('Umur WAJIB diisi terlebih dahulu ya.');
+          slideUmurInput.focus();
+          return;
+        }
+        state.umur = slideUmurInput.value.trim();
+      }
+      if (cur?.type === 'game') {
+        if (!state.gameCompleted) {
+          alert('Kamu WAJIB menyelesaikan semua pasangan kartu terlebih dahulu!');
+          return;
+        }
+      }
+      renderSlide(state.currentSlide + 1);
+    });
+
+    autoPlayCheck.addEventListener('change', () => {
+      if (autoPlayCheck.checked) {
+        renderSlide(state.currentSlide);
+      } else if (state.autoTimer) {
+        clearTimeout(state.autoTimer);
+      }
+    });
+
+    // ================= GENERATE =================
+    btnGenerate.addEventListener('click', () => {
+      if (state.autoTimer) clearTimeout(state.autoTimer);
+
+      slidePenerimaInput.value = state.penerima;
+      slideUmurInput.value = state.umur;
+
+      state.slides = buildSlides();
+      resultSection.classList.add('show');
+      renderSlide(0);
+      resultSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+
+    // ================= DOWNLOAD PNG =================
+    btnDownload.addEventListener('click', async () => {
+      if (!state.slides.length) return;
+      btnDownload.textContent = '⏳ Menyimpan...';
+      try {
+        const cursor = typewriterBox.querySelector('.cursor');
+        if (cursor) cursor.style.display = 'none';
+
+        const canvas = await html2canvas(slideCard, {
+          scale: 2,
+          backgroundColor: null,
+          useCORS: true
+        });
+
+        const link = document.createElement('a');
+        link.download = `kartu-ucapan-slide-${state.currentSlide + 1}.png`;
+        link.href = canvas.toDataURL('image/png');
+        link.click();
+      } catch (err) {
+        alert('Gagal menyimpan gambar: ' + err.message);
+      } finally {
+        btnDownload.textContent = '⬇️ Simpan Slide';
+      }
+    });
+   // ================= WHATSAPP LINK =================
+    function updateWaLink() {
+      const nomorRaw = nomorWaInput.value.replace(/\D/g, '');
+      const nomor = nomorRaw.startsWith('0')
+        ? '62' + nomorRaw.slice(1)
+        : nomorRaw;
+
+      const penerima = getPenerima();
+      let tambahan = '';
+      if (state.occasionType === 'ultah' && state.umur.trim()) {
+        tambahan = ` (Ulang Tahun ke-${state.umur.trim()})`;
+      }
+
+      const pesan = encodeURIComponent(
+        `Halo ${penerima}, sudah ada kartu ucapan spesial${tambahan} untukmu! 🎉💌`
+      );
+
+      if (nomor) {
+        btnWaShare.href = `https://wa.me/${nomor}?text=${pesan}`;
+        btnWaShare.textContent = '💬 Balas via WA';
+      } else {
+        btnWaShare.href = `https://wa.me/?text=${pesan}`;
+        btnWaShare.textContent = '💬 Share ke WA';
+      }
+    }
+
+    nomorWaInput.addEventListener('input', updateWaLink);
+
+    // =========================================================
+    // ENCODE / DECODE DATA KARTU UNTUK LINK INTERAKTIF
+    // =========================================================
+    function compressImageForUrl(dataUrl, maxW = 180, quality = 0.5) {
+      return new Promise((resolve) => {
+        if (!dataUrl) return resolve('');
+        const img = new Image();
+        img.onload = () => {
+          const scale = Math.min(1, maxW / img.width);
+          const w = Math.max(1, Math.round(img.width * scale));
+          const h = Math.max(1, Math.round(img.height * scale));
+          const canvas = document.createElement('canvas');
+          canvas.width = w;
+          canvas.height = h;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, w, h);
+          resolve(canvas.toDataURL('image/jpeg', quality));
+        };
+        img.onerror = () => resolve('');
+        img.src = dataUrl;
+      });
+    }
+
+    function toBase64Url(str) {
+      const utf8 = unescape(encodeURIComponent(str));
+      return btoa(utf8).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+    }
+
+    function fromBase64Url(b64url) {
+      let b64 = b64url.replace(/-/g, '+').replace(/_/g, '/');
+      while (b64.length % 4) b64 += '=';
+      return decodeURIComponent(escape(atob(b64)));
+    }
+
+    async function buildShareLink() {
+      const penerima = slidePenerimaInput.value.trim() || state.penerima.trim();
+      const umur = slideUmurInput.value.trim() || state.umur.trim();
+
+      if (!penerima) {
+        alert('Nama Penerima WAJIB diisi terlebih dahulu sebelum membuat link!');
+        return null;
+      }
+      if (state.occasionType === 'ultah' && !umur) {
+        alert('Umur WAJIB diisi terlebih dahulu untuk ucapan ulang tahun!');
+        return null;
+      }
+
+      const compressedPhoto = await compressImageForUrl(state.photoDataUrl, 170, 0.48);
+
+      const payload = {
+        t: state.occasionType,
+        ct: customOccasionTitle.value.trim(),
+        u: ucapanUtamaInput.value.trim(),
+        n: penerima,
+        a: umur,
+        h: harapanInputs.map(i => i.value.trim()),
+        w: nomorWaInput.value.trim(),
+        p: compressedPhoto
+      };
+
+      const encoded = toBase64Url(JSON.stringify(payload));
+      const base = window.location.origin + window.location.pathname;
+      return `${base}#kartu=${encoded}`;
+    }
+
+    btnShareLink.addEventListener('click', async () => {
+      btnShareLink.textContent = '⏳ Membuat link...';
+      const link = await buildShareLink();
+      btnShareLink.textContent = '🔗 Salin Link Interaktif (Penerima Bisa Main Game)';
+
+      if (!link) return;
+
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          await navigator.clipboard.writeText(link);
+          alert('✅ Link interaktif berhasil disalin!\n\nKirim link ini ke penerima. Saat dibuka, penerima bisa langsung memainkan mini game & membaca ucapan.');
+        } else {
+          prompt('Salin link interaktif ini:', link);
+        }
+      } catch (e) {
+        prompt('Salin link interaktif ini:', link);
+      }
+    });
+
+    // ================= DETEKSI MODE PENERIMA DARI URL =================
+    function loadRecipientModeFromUrl() {
+      let encoded = '';
+      const hash = window.location.hash || '';
+      const search = window.location.search || '';
+
+      if (hash.includes('kartu=')) {
+        encoded = hash.split('kartu=')[1].split('&')[0];
+      } else if (search.includes('kartu=')) {
+        encoded = new URLSearchParams(search).get('kartu');
+      }
+
+      if (!encoded) return false;
+
+      try {
+        const data = JSON.parse(fromBase64Url(encoded));
+        state.isRecipientMode = true;
+        document.body.classList.add('recipient-mode');
+        recipientBanner.classList.add('show');
+
+        state.occasionType = data.t || 'ultah';
+        state.penerima = data.n || '';
+        state.umur = data.a || '';
+        state.photoDataUrl = data.p || '';
+
+        applyTemplateUI(state.occasionType);
+        if (state.occasionType === 'custom') {
+          customOccasionTitle.value = data.ct || '';
+        }
+        ucapanUtamaInput.value = data.u || '';
+        nomorWaInput.value = data.w || '';
+        if (Array.isArray(data.h)) {
+          harapanInputs.forEach((inp, idx) => {
+            inp.value = data.h[idx] || '';
+          });
+        }
+
+        slidePenerimaInput.value = state.penerima;
+        slideUmurInput.value = state.umur;
+
+        // Bangun slides & langsung mulai dari slide pertama (konfirmasi nama)
+        state.slides = buildSlides();
+        resultSection.classList.add('show');
+        renderSlide(0);
+        return true;
+      } catch (err) {
+        console.error('Gagal membaca data kartu dari URL:', err);
+        return false;
+      }
+    }
+
+    // Jalankan deteksi URL saat halaman dimuat
+    window.addEventListener('DOMContentLoaded', () => {
+      loadRecipientModeFromUrl();
+    });
+  </script>
+</body>
+</html>
+   
